@@ -227,7 +227,7 @@ function result(){const el2=document.getElementById('res');el2.className='card r
   const lead=alerts.map((a,i)=>Math.round((satDay[i]-a.t)/24*10)/10);
   el2.innerHTML=`<h3>10 günün özeti</h3><div class="kpis">${alerts.map((a,i)=>`<div class="kpi"><b>${String(lead[i]).replace('.',',')} gün önce</b><span>${a.b.name}: gemi uyarısı, yüzeyde görünmeden önce</span></div>`).join('')}<div class="kpi"><b>${cleans.length}</b><span>müsilajlı bölgede filtre temizliği motor zorlanmadan hatırlatıldı</span></div><div class="kpi"><b>1 yanlış alarm önlendi</b><span>tek gemideki ani tıkanma müsilaj sayılmadı</span></div></div><p class="small" style="margin:10px 0 0">Süreler senaryodaki varsayımlardan gelir: müsilajın gemi alım derinliğinde yüzeyden önce yoğunlaştığı kabul edildi. Gerçek fark pilotla ölçülecek.</p>`}
 function play(){cancelAnimationFrame(raf);document.getElementById('res').className='card res';lastH=-1;const t0=performance.now(),D=22000;
-  const st=n=>{prog=Math.min(1,(n-t0)/D);frame();if(prog<1)raf=requestAnimationFrame(st);else result()};
+  const st=n=>{prog=Math.max(0,Math.min(1,(n-t0)/D));frame();if(prog<1)raf=requestAnimationFrame(st);else result()};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){prog=1;frame();result()}else raf=requestAnimationFrame(st)}
 document.getElementById('play').addEventListener('click',play);
 frame();result();
