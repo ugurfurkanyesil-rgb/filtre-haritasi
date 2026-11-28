@@ -17,32 +17,36 @@
  --sea:#22b8c9;--deep:#0d6c84;--muc:#9a6a32;--warn:#fb8c4c;--night:#0a2433}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;overflow-x:clip}
-.phone{width:min(420px,100vw);height:min(860px,100dvh);background:var(--app);border-radius:34px;box-shadow:0 30px 80px rgba(0,30,50,.25);position:relative;overflow:hidden;display:flex;flex-direction:column}
-@media(max-width:460px){.phone{border-radius:0;height:100dvh;box-shadow:none}}
-.top{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 6px}
-.logo{font-weight:800;font-size:22px;letter-spacing:-.01em}.logo span{color:var(--sea)}
+body{margin:0;background:var(--app);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:1360px;margin:0 auto;padding:0 max(2vw,14px) 24px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+.side{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;position:sticky;top:12px}
+.sidebody{height:calc(100vh - 250px);min-height:420px;overflow-y:auto;padding:14px;background:var(--app)}
+@media(max-width:980px){.side{position:static}.sidebody{height:auto}}
+.ctrl{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 0 4px}
+.logo{font-weight:800;font-size:28px;letter-spacing:-.01em}.logo span{color:var(--sea)}
 .iconbtn{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;position:relative;cursor:pointer}
 .iconbtn svg{width:24px;height:24px}
 .badge{position:absolute;top:6px;right:6px;min-width:18px;height:18px;border-radius:9px;background:var(--warn);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
-.stories{display:flex;gap:12px;overflow-x:auto;padding:6px 16px 10px;scrollbar-width:none}.stories::-webkit-scrollbar{display:none}
+.stories{display:flex;gap:18px;overflow-x:auto;padding:10px 0 16px;scrollbar-width:none}.stories::-webkit-scrollbar{display:none}
 .story{flex:none;border:0;background:none;color:var(--ink);font:600 12px Manrope,sans-serif;display:grid;justify-items:center;gap:5px;cursor:pointer;padding:0}
-.ring{width:64px;height:64px;border-radius:50%;padding:3px;background:conic-gradient(var(--sea),var(--warn),var(--sea))}
+.ring{width:74px;height:74px;border-radius:50%;padding:3px;background:conic-gradient(var(--sea),var(--warn),var(--sea))}
 .ring.seen{background:var(--line)}
 .ring i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--app);border:3px solid var(--app)}
 .ring svg{width:26px;height:26px;color:var(--deep)}
-main{flex:1;overflow-y:auto;padding:0 14px 90px}
 .view{display:none}.view.on{display:block;animation:fade .25s ease}
 @keyframes fade{from{opacity:0}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
-.map{background:var(--night);border-radius:18px;overflow:hidden;position:relative}
+.map{background:var(--night);border-radius:20px;overflow:hidden;position:relative}
 .map svg{display:block;width:100%;height:auto}
 .chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Manrope,sans-serif;cursor:pointer}
 .chip.on{background:var(--deep);border-color:var(--deep);color:#fff}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.play{width:56px;height:56px;border-radius:50%;border:0;background:var(--warn);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 6px 18px rgba(251,140,76,.4)}
+.play{width:64px;height:64px;border-radius:50%;border:0;background:var(--warn);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 6px 18px rgba(251,140,76,.4)}
 .play svg{width:24px;height:24px}
-.clock{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.clock{font-weight:800;font-size:26px;font-variant-numeric:tabular-nums}
 .small{font-size:12px;color:var(--mute)}
 .now{display:flex;gap:10px;align-items:center}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
@@ -69,22 +73,24 @@ main{flex:1;overflow-y:auto;padding:0 14px 90px}
 .flow .card{margin:0}
 .arrow{text-align:center;color:var(--mute);font-size:18px;line-height:1}
 h3{margin:0 0 4px;font-size:16px}
-.tabs{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--app);border-top:1px solid var(--line);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
-.tab{border:0;background:none;color:var(--mute);display:grid;justify-items:center;gap:2px;font:700 11px Manrope,sans-serif;min-height:52px;cursor:pointer;padding-top:4px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);padding:4px}
+.tab{border:0;background:none;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:8px;font:700 14px Manrope,sans-serif;min-height:52px;cursor:pointer;border-radius:14px}
+.tab.on{background:light-dark(#e3f2f5,#16394a)}
 .tab svg{width:24px;height:24px}.tab.on{color:var(--deep)}
 :root[data-theme=dark] .tab.on,.tab.on{color:light-dark(var(--deep),var(--sea))}
-.ov{position:absolute;inset:0;background:#06141c;color:#fff;z-index:5;display:none;flex-direction:column}
+.ov{position:fixed;inset:0;background:rgba(3,12,17,.96);color:#fff;z-index:20;display:none;flex-direction:column;max-width:none}
+.ov .bars,.ov .ovtop,.ov .slide{width:min(720px,100%);margin:0 auto}
 .ov.on{display:flex}
 .bars{display:flex;gap:4px;padding:14px 14px 0}.bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
 .bars i b{display:block;height:100%;width:0;background:#fff}
 .ovtop{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 0 16px;font-weight:700}
 .ovtop .iconbtn{color:#fff}
 .slide{flex:1;display:grid;align-content:center;justify-items:center;text-align:center;padding:20px 28px 60px;gap:14px}
-.slide .hero{font-size:56px;font-weight:800;line-height:1;color:var(--sea)}
-.slide h2{font-size:28px;line-height:1.15;margin:0;text-wrap:balance}
-.slide p{font-size:16px;color:#b9d3dd;margin:0;max-width:30ch}
-.slide svg.ill{width:150px;height:150px}
-.tap{position:absolute;top:70px;bottom:0;width:40%;border:0;background:transparent;cursor:pointer}
+.slide .hero{font-size:96px;font-weight:800;line-height:1;color:var(--sea)}
+.slide h2{font-size:40px;line-height:1.15;margin:0;text-wrap:balance}
+.slide p{font-size:20px;color:#b9d3dd;margin:0;max-width:34ch}
+.slide svg.ill{width:190px;height:190px}
+.tap{position:fixed;top:70px;bottom:0;width:40%;border:0;background:transparent;cursor:pointer}
 .tap.l{left:0}.tap.r{right:0;width:60%}
 .src{font-size:11px;color:#7fa3b3}
 details{font-size:12px;color:var(--mute)}details a{color:var(--deep)}
@@ -93,26 +99,32 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 </style>
 </head>
 <body>
-<div class="phone" id="app">
+<div class="app" id="app">
   <header class="top">
     <div class="logo">Filtre<span>Haritası</span></div>
     <button class="iconbtn" id="bell" aria-label="Uyarılar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="badge" hidden>0</span></button>
   </header>
   <div class="stories" id="stories"></div>
 
-  <main>
-    <section class="view on" id="v-map">
+  <div class="layout">
+    <section class="left">
       <div class="map"><svg id="map" viewBox="0 0 600 340" role="img" aria-label="Temsili Marmara haritası ve vapurlar"></svg></div>
-      <div class="card" style="margin-top:12px">
-        <div class="now">
-          <button class="play" id="play" aria-label="10 günü oynat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></button>
-          <div style="flex:1"><div class="clock" id="clock">Gün 1 · 00:00</div><div class="small" id="last">Oynat'a bas, 10 gün 20 saniyede geçsin</div></div>
-        </div>
+      <div class="ctrl">
+        <button class="play" id="play" aria-label="10 günü oynat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></button>
+        <div style="flex:1;min-width:200px"><div class="clock" id="clock">Gün 1 · 00:00</div><div class="small" id="last" style="font-size:14px">Oynat'a bas, 10 gün 20 saniyede geçsin</div></div>
+        <button class="chip" id="sat" aria-pressed="false">Uydu katmanı</button>
+        <span class="small"><span class="dot" style="display:inline-block;background:var(--sea)"></span> temiz <span class="dot" style="display:inline-block;background:var(--muc);margin-left:8px"></span> müsilaj</span>
       </div>
-      <div class="row"><button class="chip" id="sat" aria-pressed="false">Uydu katmanı</button><span class="small"><span class="dot" style="display:inline-block;background:var(--sea)"></span> temiz <span class="dot" style="display:inline-block;background:var(--muc);margin-left:8px"></span> müsilaj</span></div>
     </section>
 
-    <section class="view" id="v-feed"><div class="feed" id="feed"></div></section>
+    <aside class="side">
+    <nav class="tabs" id="tabs">
+    <button class="tab on" data-v="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Uyarılar</button>
+    <button class="tab" data-v="ships"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 16l2 4h14l2-4-9-3z"/><path d="M12 3v10M8 7h8"/></svg>Gemiler</button>
+    <button class="tab" data-v="impact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21c-5-3-8-7-8-11a8 8 0 0 1 16 0c0 4-3 8-8 11z"/><path d="M8 11l3 3 5-6"/></svg>Etki</button>
+    </nav>
+    <div class="sidebody">
+    <section class="view on" id="v-feed"><div class="feed" id="feed"></div></section>
 
     <section class="view" id="v-ships"><div id="ships"></div></section>
 
@@ -148,14 +160,9 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
         <li><a href="https://www.ntv.com.tr/turkiye/galeri-marmarada-endiselendiren-goruntu-2021-yilina-benzer-bir-kriz-yasanabilir,bjhPOQo_HUGmmQTUQFdr3Q">NTV: müsilaj 20–30 m'de</a></li>
       </ol><p>Harita temsilidir; demo bir senaryo simülasyonudur.</p></details>
     </section>
-  </main>
-
-  <nav class="tabs" id="tabs">
-    <button class="tab on" data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Harita</button>
-    <button class="tab" data-v="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Uyarılar</button>
-    <button class="tab" data-v="ships"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 16l2 4h14l2-4-9-3z"/><path d="M12 3v10M8 7h8"/></svg>Gemiler</button>
-    <button class="tab" data-v="impact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21c-5-3-8-7-8-11a8 8 0 0 1 16 0c0 4-3 8-8 11z"/><path d="M8 11l3 3 5-6"/></svg>Etki</button>
-  </nav>
+    </div>
+    </aside>
+  </div>
 
   <div class="ov" id="ov" role="dialog" aria-label="Hikâye">
     <div class="bars" id="bars"></div>
@@ -254,8 +261,8 @@ function frame(){const h=prog*(H-1),hi=Math.max(0,Math.floor(h));
   const nw=evs.filter(e=>e.k==='warn').length;$('#badge').hidden=!nw;$('#badge').textContent=nw;
   if(cur==='feed')$('#feed').innerHTML=feedHTML(hi);
   if(cur==='ships')$('#ships').innerHTML=shipsHTML(hi)}
-let cur='map';
-function show(v){cur=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));frame();document.querySelector('main').scrollTop=0}
+let cur='feed';
+function show(v){cur=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));frame();document.querySelector('.sidebody').scrollTop=0}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(b.dataset.v)});
 $('#bell').addEventListener('click',()=>show('feed'));
 $('#ships').addEventListener('click',e=>{const b=e.target.closest('.ship');if(!b)return;const i=+b.dataset.i;openShip=openShip===i?-1:i;frame()});
