@@ -72,6 +72,7 @@ a{color:var(--sea)}ol.src{font-size:13px;color:var(--mute);padding-left:20px}foo
     <div class="map">
       <svg id="map" viewBox="0 0 600 340" role="img" aria-label="Temsili Marmara haritası, vapur rotaları ve müsilaj ölçümleri"></svg>
       <div class="legend"><span><i style="background:#22b8c9"></i>Temiz ölçüm</span><span><i style="background:#9a6a32"></i>Müsilaj ölçümü</span><span><i style="background:#fb8c4c;border-radius:50%"></i>Uyarı bölgesi</span><span>Boş alan: henüz gemi geçmedi</span></div>
+      <div class="bar" style="margin:6px 4px 2px"><button id="satbtn" aria-pressed="false">Uydu katmanı: kapalı</button><span class="small" style="color:#b9d3dd">Uydunun aynı günlerde ne gördüğünü üstüne koyar</span></div>
     </div>
     <div class="card">
       <div class="bar" style="justify-content:space-between">
@@ -168,6 +169,8 @@ const alerts=[];
 for(const b of blobs){for(let t=0;t<H;t++){const near=new Set();for(const s of samples){if(s.t>t||s.t<t-12)continue;if(Math.hypot(s.x-b.x,s.y-b.y)<45&&s.v>0.25)near.add(s.i)}
   if(near.size>=2){alerts.push({t,b,n:near.size});break}}}
 const satDay=blobs.map(b=>b.t0+b.span*0.85);
+const passes=[[11,false],[59,true],[131,true],[179,false],[227,false]].map(([t,cloud])=>({t,cloud,seen:blobs.filter((b,i)=>t>=satDay[i])}));
+const satFirst=blobs.map(b=>{const p=passes.find(p=>!p.cloud&&p.seen.includes(b));return p?p.t:null});
 const decoyShip=ships[DECOY.ship];
 
 /* map */
@@ -183,7 +186,7 @@ el('ellipse',{cx:X(27.6),cy:Y(40.62),rx:12,ry:5,fill:'#16384a',stroke:'#3d6b80'}
 el('ellipse',{cx:X(29.1),cy:Y(40.87),rx:5,ry:3,fill:'#16384a',stroke:'#3d6b80'});
 for(const [t,lo,la,a] of [['İstanbul',28.97,41.12,'middle'],['Yalova',29.27,40.6,'middle'],['Bandırma',27.97,40.3,'middle'],['Tekirdağ',27.5,41.05,'middle'],['Mudanya',28.82,40.33,'middle'],['İzmit',29.9,40.84,'end'],['MARMARA DENİZİ',28.2,40.72,'middle']]){const e=el('text',{x:X(lo),y:Y(la),fill:'#a9c7d4','font-size':t.length>10?12:10,'text-anchor':a,'letter-spacing':t.length>10?2:0});e.textContent=t}
 routes.forEach(rt=>el('polyline',{points:rt.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#6f97a8','stroke-dasharray':'2 4','stroke-width':1}));
-const ringG=el('g',{});const shipG=el('g',{});
+const ringG=el('g',{});const satG=el('g',{});const shipG=el('g',{});let satOn=false;
 const shipEls=ships.map(()=>el('circle',{r:4.5,stroke:'#fff','stroke-width':1.2},shipG));
 const col=v=>{v=Math.max(0,Math.min(1,v));const a=[34,184,201],b=[154,106,50];return`rgb(${a.map((c,i)=>Math.round(c+(b[i]-c)*v)).join(',')})`};
 const CELL=14;let lastH=-1;
@@ -213,7 +216,7 @@ sb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 
 function events(){const ev=[[DECOY.t+1,'ok',`${names[decoyShip.ri]} hattında tek vapurda ani basınç sıçraması; aynı bölgedeki diğer gemiler normal. Tekil tıkanma (poşet, çöp): müsilaj değil. Gemiciye: filtreyi kontrol et.`]];
   alerts.forEach(a=>ev.push([a.t,'w',`${a.b.name}: ${a.n} farklı vapurda filtre normalden hızlı tıkanıyor. Müsilaj uyarısı. Gemicilere temizlik hatırlatması, belediyeye harita gönderildi.`]));
-  blobs.forEach((b,i)=>ev.push([satDay[i],'',`${b.name}: müsilaj yüzeyde görünür hale geldi (senaryo varsayımı).`]));
+  passes.forEach(p=>ev.push([p.t,'',p.cloud?'Uydu geçişi: bulutlu, görüntü alınamadı.':p.seen.length?`Uydu geçişi: yüzeyde müsilaj görüldü (${p.seen.map(b=>b.name).join(', ')}).`:'Uydu geçişi: yüzey temiz görünüyor.']));
   return ev.sort((a,b)=>a[0]-b[0])}
 function frame(){const h=prog*(H-1),hi=Math.floor(h);
   document.getElementById('clock').textContent=dayStr(hi);
@@ -221,17 +224,25 @@ function frame(){const h=prog*(H-1),hi=Math.floor(h);
     shipEls[i].setAttribute('fill',i===sel?'#fff':col(Math.max(0,(p.rate-0.004)/0.09)));shipEls[i].setAttribute('r',i===sel?6:4.5)});
   if(hi!==lastH&&(hi%2===0||prog>=1)){drawGrid(hi);lastH=hi}
   ringG.innerHTML=alerts.filter(a=>a.t<=hi).map(a=>`<circle cx="${a.b.x}" cy="${a.b.y}" r="48" fill="none" stroke="#fb8c4c" stroke-width="2" stroke-dasharray="6 4"/>`).join('');
+  const lp=[...passes].reverse().find(p=>p.t<=hi);let sg='';
+  if(satOn){if(!lp)sg=`<text x="300" y="24" fill="#fff" font-size="12" text-anchor="middle">Uydu henüz geçmedi</text>`;
+    else if(lp.cloud){for(const [cx,cy,rx,ry] of [[150,120,120,45],[330,90,140,50],[470,170,130,55],[260,230,150,50],[430,280,120,40]])sg+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#d5dde2" opacity=".78"/>`;
+      sg+=`<rect x="170" y="10" width="260" height="24" rx="12" fill="#0a2433" opacity=".85"/><text x="300" y="27" fill="#fff" font-size="12" text-anchor="middle">Son uydu geçişi ${dayStr(lp.t)}: bulutlu, görüntü yok</text>`}
+    else{for(const b of lp.seen)sg+=`<circle cx="${b.x}" cy="${b.y}" r="${b.s1*0.9}" fill="#6b4a22" opacity=".85" stroke="#fff" stroke-dasharray="3 3"/>`;
+      sg+=`<rect x="140" y="10" width="320" height="24" rx="12" fill="#0a2433" opacity=".85"/><text x="300" y="27" fill="#fff" font-size="12" text-anchor="middle">Son uydu geçişi ${dayStr(lp.t)}: ${lp.seen.length?'yüzeyde müsilaj görüldü':'yüzey temiz görünüyor'}</text>`}}
+  satG.innerHTML=sg;
   document.getElementById('log').innerHTML=events().filter(e=>e[0]<=hi).map(e=>`<li class="${e[1]}"><b>${dayStr(Math.floor(e[0]))}</b>${e[2]}</li>`).join('');
   drawChart()}
 function result(){const el2=document.getElementById('res');el2.className='card res show';
-  const lead=alerts.map((a,i)=>Math.round((satDay[i]-a.t)/24*10)/10);
-  el2.innerHTML=`<h3>10 günün özeti</h3><div class="kpis">${alerts.map((a,i)=>`<div class="kpi"><b>${String(lead[i]).replace('.',',')} gün önce</b><span>${a.b.name}: gemi uyarısı, yüzeyde görünmeden önce</span></div>`).join('')}<div class="kpi"><b>${cleans.length}</b><span>müsilajlı bölgede filtre temizliği motor zorlanmadan hatırlatıldı</span></div><div class="kpi"><b>1 yanlış alarm önlendi</b><span>tek gemideki ani tıkanma müsilaj sayılmadı</span></div></div><p class="small" style="margin:10px 0 0">Süreler senaryodaki varsayımlardan gelir: müsilajın gemi alım derinliğinde yüzeyden önce yoğunlaştığı kabul edildi. Gerçek fark pilotla ölçülecek.</p>`}
+  const lead=alerts.map((a,i)=>satFirst[i]===null?null:Math.round((satFirst[i]-a.t)/24*10)/10);
+  el2.innerHTML=`<h3>10 günün özeti</h3><div class="kpis">${alerts.map((a,i)=>`<div class="kpi"><b>${String(lead[i]).replace('.',',')} gün önce</b><span>${a.b.name}: gemi uyarısı, uydunun ilk görmesinden önce</span></div>`).join('')}<div class="kpi"><b>${cleans.length}</b><span>müsilajlı bölgede filtre temizliği motor zorlanmadan hatırlatıldı</span></div><div class="kpi"><b>1 yanlış alarm önlendi</b><span>tek gemideki ani tıkanma müsilaj sayılmadı</span></div></div><p class="small" style="margin:10px 0 0">Senaryo varsayımları: müsilaj gemilerin su aldığı derinlikte yüzeyden önce yoğunlaşıyor; uydu 2–3 günde bir geçiyor ve iki geçiş bulutlu. Gerçek fark pilotla ölçülecek. Uydu ve gemi rakip değil: uydunun gördüğü alanlar gemi modelini eğitmek için kullanılabilir.</p>`}
 function play(){cancelAnimationFrame(raf);document.getElementById('res').className='card res';lastH=-1;const t0=performance.now(),D=22000;
   const st=n=>{prog=Math.max(0,Math.min(1,(n-t0)/D));frame();if(prog<1)raf=requestAnimationFrame(st);else result()};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){prog=1;frame();result()}else raf=requestAnimationFrame(st)}
 document.getElementById('play').addEventListener('click',play);
+const sbn=document.getElementById('satbtn');sbn.addEventListener('click',()=>{satOn=!satOn;sbn.classList.toggle('on',satOn);sbn.setAttribute('aria-pressed',satOn);sbn.textContent='Uydu katmanı: '+(satOn?'açık':'kapalı');frame()});
 frame();result();
-window.__G={alerts:alerts.map(a=>[a.b.name,a.t,a.n]),satDay,cleans:cleans.length,decoy:DECOY};
+window.__G={alerts:alerts.map(a=>[a.b.name,a.t,a.n]),satDay,satFirst,cleans:cleans.length,decoy:DECOY};
 }
 </script>
 </body>
