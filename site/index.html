@@ -108,7 +108,7 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 
   <div class="layout">
     <section class="left">
-      <div class="map"><svg id="map" viewBox="0 0 600 340" role="img" aria-label="Temsili Marmara haritası ve vapurlar"></svg></div>
+      <div class="map"><svg id="map" viewBox="0 0 600 340" role="img" aria-label="Temsili Marmara haritası ve gemiler"></svg></div>
       <div class="ctrl">
         <button class="play" id="play" aria-label="10 günü oynat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></button>
         <div style="flex:1;min-width:200px"><div class="clock" id="clock">Gün 1 · 00:00</div><div class="small" id="last" style="font-size:14px">Oynat'a bas, 10 gün 20 saniyede geçsin</div></div>
@@ -132,7 +132,7 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
       <div class="seg"><button class="on" data-s="sus">Sürdürülebilirlik</button><button data-s="fin">Finans</button></div>
       <div id="sus">
         <div class="card tile"><div class="ti" style="background:var(--deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16c2 0 2-2 5-2s3 2 5 2 2-2 5-2 3 2 5 2M2 20c2 0 2-2 5-2s3 2 5 2 2-2 5-2 3 2 5 2"/><circle cx="12" cy="7" r="3"/></svg></div><div><div class="small">Çevre</div><div class="big" id="k-lead">–</div><div class="small">uydudan önce müsilaj uyarısı</div></div></div>
-        <div class="card tile"><div class="ti" style="background:#2a8f5b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M12 3v18"/><circle cx="12" cy="12" r="9"/></svg></div><div><div class="small">Kapsama</div><div class="big" id="k-area">–</div><div class="small">ölçüm / gün, 12 vapurla</div></div></div>
+        <div class="card tile"><div class="ti" style="background:#2a8f5b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M12 3v18"/><circle cx="12" cy="12" r="9"/></svg></div><div><div class="small">Kapsama</div><div class="big" id="k-area">–</div><div class="small">ölçüm / gün, <span id="k-n">12</span> gemiyle</div></div></div>
         <div class="card tile"><div class="ti" style="background:var(--warn)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></div><div><div class="small">Güvenlik</div><div class="big" id="k-clean">–</div><div class="small">motor zorlanmadan filtre temizliği</div></div></div>
         <div class="card"><h3>Toplum</h3><div class="small" style="margin-bottom:6px">Balıkçı, kıyı esnafı ve denize giren halk korunuyor.</div>
           <div class="sdg"><span style="background:#0a97d9">SKA 14 Sudaki Yaşam</span><span style="background:#a21942">SKA 8 İnsana Yakışır İş</span><span style="background:#fd9d24">SKA 11 Sürdürülebilir Şehirler</span></div></div>
@@ -145,13 +145,13 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
           <div class="arrow">↓</div>
           <div class="card"><h3>Kim öder?</h3>
             <div class="post" style="margin-top:6px"><div class="av" style="background:var(--deep)">B</div><div><b>Belediye</b><p class="small">Deniz izleme hizmeti olarak yıllık abonelik</p></div></div>
-            <div class="post" style="margin-top:8px"><div class="av" style="background:#2a8f5b">Ş</div><div><b>Vapur işletmesi</b><p class="small">Arıza ve duruş azalır, bakım planlı olur</p></div></div>
+            <div class="post" style="margin-top:8px"><div class="av" style="background:#2a8f5b">G</div><div><b>Vapur ve feribot işletmeleri</b><p class="small">Arıza ve duruş azalır, bakım planlı olur</p></div></div>
             <div class="post" style="margin-top:8px"><div class="av" style="background:#6b5bd6">Ü</div><div><b>Üniversite ve araştırma</b><p class="small">Sürekli deniz verisine erişim</p></div></div>
           </div>
           <div class="arrow">↓</div>
           <div class="card"><h3>Ne kazandırır?</h3><div class="small">Temizlik ekipleri doğru yere ve zamanında gider. Balıkçılık ve turizm gelirinin kaybı küçülür. Boğaz'da motor arızası riski düşer.</div></div>
         </div>
-        <p class="small">Gerçek maliyet 3–5 vapurluk pilotla çıkarılacak.</p>
+        <p class="small">Gerçek maliyet 3–5 gemilik pilotla çıkarılacak.</p>
       </div>
       <details><summary>Kaynaklar</summary><ol>
         <li><a href="https://bianet.org/haber/iklim-degisikligi-mide-bulandirici-olacak-256162">Bianet / The Atlantic</a></li>
@@ -178,17 +178,18 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 const NS='http://www.w3.org/2000/svg',H=240;
 const X=lon=>(lon-26.4)/(30.1-26.4)*600,Y=lat=>(41.25-lat)/(41.25-40.15)*340;
 const P=a=>a.map(([lo,la])=>[X(lo),Y(la)]);
-const coast=P([[26.62,40.36],[26.9,40.55],[27.2,40.8],[27.5,40.97],[27.95,41.01],[28.5,40.98],[28.98,41.0],[29.02,41.06],[29.06,40.98],[29.22,40.86],[29.45,40.78],[29.92,40.77],[29.62,40.71],[29.4,40.69],[29.27,40.66],[29.05,40.62],[28.95,40.56],[29.12,40.47],[29.12,40.42],[28.85,40.38],[28.4,40.39],[28.0,40.36],[27.85,40.42],[27.75,40.52],[27.6,40.47],[27.3,40.4],[26.95,40.32],[26.7,40.25]]);
-const routesLL=[[[28.95,40.99],[29.27,40.66]],[[28.95,40.99],[28.6,40.8],[27.97,40.37]],[[29.03,40.99],[29.12,40.87],[29.05,40.84]],[[29.4,40.77],[29.43,40.70]],[[28.88,40.38],[28.92,40.7],[28.95,40.99]],[[27.5,40.97],[27.6,40.62]]];
+const coast=P([[26.67,40.41],[26.9,40.52],[27.11,40.61],[27.31,40.68],[27.45,40.86],[27.51,40.97],[27.75,40.96],[27.95,40.97],[28.25,41.07],[28.58,41.02],[28.77,40.98],[28.95,41.0],[29.0,41.03],[29.03,40.99],[29.09,40.95],[29.19,40.89],[29.3,40.82],[29.38,40.77],[29.62,40.78],[29.92,40.76],[29.82,40.72],[29.6,40.7],[29.45,40.72],[29.27,40.66],[29.12,40.64],[28.98,40.6],[28.86,40.56],[28.79,40.53],[28.95,40.49],[29.1,40.47],[29.15,40.43],[29.0,40.4],[28.88,40.38],[28.78,40.39],[28.6,40.38],[28.4,40.41],[28.15,40.38],[27.97,40.36],[27.93,40.45],[27.85,40.53],[27.72,40.5],[27.72,40.43],[27.6,40.4],[27.31,40.4],[27.0,40.36],[26.69,40.34]]);
+const islands=[P([[27.47,40.62],[27.55,40.66],[27.67,40.67],[27.73,40.63],[27.65,40.58],[27.52,40.58]]),P([[27.47,40.49],[27.52,40.53],[27.56,40.5],[27.51,40.47]]),P([[29.1,40.88],[29.14,40.87],[29.13,40.85],[29.09,40.86]])];
+const routesLL=[[[28.95,40.99],[29.27,40.66]],[[28.95,40.99],[28.6,40.8],[27.97,40.37]],[[29.03,40.99],[29.06,40.92],[29.12,40.89]],[[29.4,40.77],[29.43,40.70]],[[28.88,40.38],[28.72,40.47],[28.85,40.75],[28.95,40.99]],[[27.5,40.96],[27.6,40.69]],[[26.72,40.38],[27.1,40.55],[27.6,40.76],[28.3,40.85],[28.98,40.98]]];
 const routes=routesLL.map(P);
-const names=['Yenikapı–Yalova','Yenikapı–Bandırma','Kadıköy–Adalar','Eskihisar–Topçular','Mudanya–Yenikapı','Tekirdağ–Marmara Adası'];
+const names=['Yenikapı–Yalova','Yenikapı–Bandırma','Kadıköy–Adalar','Eskihisar–Topçular','Mudanya–Yenikapı','Tekirdağ–Marmara Adası','Çanakkale–İstanbul (transit)'];
 const ships=[];let id=0;
-routes.forEach((r,ri)=>{const n=ri===2?3:ri===5?1:2;for(let k=0;k<n;k++)ships.push({id:id++,ri,ph:k/n+ri*.13,sp:ri===2?0.5:ri===3?0.9:0.25,name:`Vapur ${id}`})});
+routes.forEach((r,ri)=>{const n=ri===2?3:ri===5?1:ri===6?5:2;for(let k=0;k<n;k++)ships.push({id:id++,ri,ph:k/n+ri*.13,sp:ri===2?0.5:ri===3?0.9:0.25,name:`Gemi ${id}`})});
 function seg(r){let L=0;const s=[];for(let i=1;i<r.length;i++){const d=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);s.push(d);L+=d}return{s,L}}
 const segs=routes.map(seg);
 function pos(sh,t){const r=routes[sh.ri],{s,L}=segs[sh.ri];let u=(t*sh.sp/(L/60)+sh.ph)%2;if(u>1)u=2-u;let d=u*L;
   for(let i=0;i<s.length;i++){if(d<=s[i]||i===s.length-1){const f=Math.min(1,d/s[i]);return[r[i][0]+(r[i+1][0]-r[i][0])*f,r[i][1]+(r[i+1][1]-r[i][1])*f]}d-=s[i]}}
-const blobs=[{x:X(29.13),y:Y(40.86),t0:30,span:150,s0:14,s1:42,name:'Adalar'},{x:X(28.95),y:Y(40.52),t0:90,span:130,s0:12,s1:34,name:'Mudanya–Gemlik'}];
+const blobs=[{x:X(29.13),y:Y(40.86),t0:30,span:150,s0:14,s1:42,name:'Adalar'},{x:X(28.92),y:Y(40.44),t0:90,span:130,s0:12,s1:34,name:'Mudanya–Gemlik'}];
 const amp=(b,t)=>Math.max(0,Math.min(1,(t-b.t0)/b.span));
 function dens(x,y,t){let v=0;for(const b of blobs){const a=amp(b,t);if(a<=0)continue;const s=b.s0+(b.s1-b.s0)*a;v+=a*Math.exp(-((x-b.x)**2+(y-b.y)**2)/(2*s*s))}return Math.min(1,v)}
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -212,8 +213,8 @@ const AREA=coverage(H-1);
 
 /* ---------- events ---------- */
 const dayStr=h=>`Gün ${Math.floor(h/24)+1} · ${String(Math.floor(h%24)).padStart(2,'0')}:00`;
-const EV=[{t:DECOY.t+1,k:'ok',ttl:'Yanlış alarm önlendi',txt:'Tek vapurda ani tıkanma. Çevredeki gemiler normal: poşet ya da çöp.'}];
-alerts.forEach(a=>EV.push({t:a.t,k:'warn',ttl:`Müsilaj uyarısı: ${a.b.name}`,txt:`${a.n} vapurun filtresi birlikte hızla tıkanıyor.`}));
+const EV=[{t:DECOY.t+1,k:'ok',ttl:'Yanlış alarm önlendi',txt:'Tek gemide ani tıkanma. Çevredeki gemiler normal: poşet ya da çöp.'}];
+alerts.forEach(a=>EV.push({t:a.t,k:'warn',ttl:`Müsilaj uyarısı: ${a.b.name}`,txt:`${a.n} geminin filtresi birlikte hızla tıkanıyor.`}));
 passes.forEach(p=>EV.push({t:p.t,k:p.cloud?'cloud':'sat',ttl:p.cloud?'Uydu: bulutlu':'Uydu geçişi',txt:p.cloud?'Görüntü alınamadı.':p.seen.length?`Yüzeyde müsilaj görüldü: ${p.seen.map(b=>b.name).join(', ')}.`:'Yüzey temiz görünüyor.'}));
 EV.sort((a,b)=>a.t-b.t);
 const ICON={warn:['var(--warn)','<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'],ok:['#2a8f5b','<path d="M5 12l5 5 9-10"/>'],
@@ -226,8 +227,10 @@ el('rect',{x:0,y:0,width:600,height:340,fill:'#16384a'});
 const cp=el('clipPath',{id:'seaC'},el('defs',{}));const coastD='M'+coast.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join(' L ')+' Z';
 el('path',{d:coastD},cp);el('path',{d:coastD,fill:'#0b2a3b',stroke:'#3d6b80','stroke-width':1.2});
 const gridG=el('g',{'clip-path':'url(#seaC)'});
-for(const [t,lo,la] of [['İstanbul',28.97,41.12],['Bandırma',27.97,40.3],['Mudanya',28.82,40.33],['Tekirdağ',27.5,41.05],['İzmit',29.78,40.84]]){const e=el('text',{x:X(lo),y:Y(la),fill:'#a9c7d4','font-size':13,'text-anchor':'middle'});e.textContent=t}
+islands.forEach(isl=>el('path',{d:'M'+isl.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join(' L ')+' Z',fill:'#16384a',stroke:'#3d6b80','stroke-width':1}));
+for(const [t,lo,la] of [['İstanbul',28.97,41.12],['Bandırma',27.97,40.3],['Mudanya',28.82,40.33],['Tekirdağ',27.5,41.05],['İzmit',29.82,40.83],['Gemlik',29.2,40.39],['Yalova',29.3,40.62],['Marmara Adası',27.6,40.56],['Adalar',29.2,40.86]]){const e=el('text',{x:X(lo),y:Y(la),fill:'#a9c7d4','font-size':13,'text-anchor':'middle'});e.textContent=t}
 routes.forEach(rt=>el('polyline',{points:rt.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#6f97a8','stroke-dasharray':'2 4'}));
+{const c=el('text',{x:592,y:332,fill:'#6f97a8','font-size':11,'text-anchor':'end'});c.textContent='Temsili harita · senaryo simülasyonu'}
 const ringG=el('g',{}),satG=el('g',{}),shipG=el('g',{});
 const shipEls=ships.map(()=>el('circle',{r:6,stroke:'#fff','stroke-width':1.5},shipG));
 const col=v=>{v=Math.max(0,Math.min(1,v));const a=[34,184,201],b=[154,106,50];return`rgb(${a.map((c,i)=>Math.round(c+(b[i]-c)*v)).join(',')})`};
@@ -247,7 +250,7 @@ function feedHTML(hi){const ev=EV.filter(e=>e.t<=hi).reverse();
   if(!ev.length)return'<div class="empty">Henüz uyarı yok.<br>Harita\'da oynat\'a bas.</div>';
   return ev.map(e=>`<div class="card post"><div class="av" style="background:${ICON[e.k][0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICON[e.k][1]}</svg></div><div><b>${e.ttl}</b><p>${e.txt}</p><div class="small">${dayStr(e.t)}</div></div></div>`).join('')}
 let openShip=-1;
-function status(p){if(p.dp>0.5)return['Filtreyi temizle','p-bad'];if(p.rate>0.03)return['Yüklü su','p-mid'];return['Temiz','p-ok']}
+function status(p){if(p.dp>0.5)return['Filtreyi temizle','p-bad'];if(p.rate>0.03)return['Hızla tıkanıyor','p-mid'];return['Temiz','p-ok']}
 function shipsHTML(hi){return ships.map((sh,i)=>{const p=S[i][hi],[t,c]=status(p);let sp='';
   if(i===openShip){const d=S[i].slice(0,hi+1);sp=`<svg class="spark" viewBox="0 0 240 46" preserveAspectRatio="none"><polyline points="${d.map(q=>(q.t).toFixed(0)+','+(44-q.dp*66).toFixed(1)).join(' ')}" fill="none" stroke="#22b8c9" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><div class="small" style="grid-column:1/-1">Filtre basıncı · her düşüş bir temizlik</div>`}
   return`<button class="ship" data-i="${i}"><span><b>${sh.name}</b><br><span class="small">${names[sh.ri]}</span></span><span class="pill ${c}">${t}</span>${sp}</button>`}).join('')}
@@ -268,13 +271,18 @@ $('#bell').addEventListener('click',()=>show('feed'));
 $('#ships').addEventListener('click',e=>{const b=e.target.closest('.ship');if(!b)return;const i=+b.dataset.i;openShip=openShip===i?-1:i;frame()});
 $('#sat').addEventListener('click',()=>{satOn=!satOn;$('#sat').classList.toggle('on',satOn);$('#sat').setAttribute('aria-pressed',satOn);frame()});
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));$('#sus').hidden=b.dataset.s!=='sus';$('#fin').hidden=b.dataset.s!=='fin'});
-function play(){cancelAnimationFrame(raf);lastH=-1;const t0=performance.now(),D=20000;
-  const st=n=>{prog=Math.max(0,Math.min(1,(n-t0)/D));frame();if(prog<1)raf=requestAnimationFrame(st)};
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){prog=1;frame()}else raf=requestAnimationFrame(st)}
+const D=20000,PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+let playing=false;
+function setBtn(on){playing=on;$('#play').innerHTML=on?PAUSE:PLAY;$('#play').setAttribute('aria-label',on?'Duraklat':'10 günü oynat')}
+function play(){if(playing){cancelAnimationFrame(raf);setBtn(false);return}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){prog=1;frame();return}
+  const from=prog>=1?0:prog;lastH=-1;const t0=performance.now()-from*D;setBtn(true);
+  const st=n=>{prog=Math.max(0,Math.min(1,(n-t0)/D));frame();if(prog<1)raf=requestAnimationFrame(st);else setBtn(false)};
+  raf=requestAnimationFrame(st)}
 $('#play').addEventListener('click',play);
 const fmt=v=>v.toLocaleString('tr-TR',{maximumFractionDigits:1});
 $('#k-lead').textContent=leads[0]!=null?`${fmt(leads[0])} gün önce`:'–';
-$('#k-area').textContent=`${ships.length*24}`;
+$('#k-area').textContent=`${ships.length*24}`;$("#k-n").textContent=ships.length;
 $('#k-clean').textContent=`${cleans.length} kez`;
 
 /* ---------- stories ---------- */
@@ -290,7 +298,7 @@ const ST=[
  {k:'sorun',l:'Sorun',html:`<div class="hero">2021</div><h2>Müsilaj Marmara'yı kapladı</h2><p>Balık satışı %70 düştü.</p><span class="src">Kaynak: Bianet / The Atlantic</span>`},
  {k:'fikir',l:'Fikir',html:`${ill('fikir')}<h2>Her vapur bir sensör</h2><p>Müsilaj soğutma filtresini tıkar. Biz bunu ölçeriz.</p>`},
  {k:'nasil',l:'Nasıl?',html:`${ill('nasil')}<h2>Birden çok gemi birlikte tepki verirse</h2><p>Müsilaj uyarısı. Tek gemide ani sıçrama ise çöp.</p>`},
- {k:'uydu',l:'Uydu',html:`${ill('uydu','#a99bff')}<h2>Bulutta ve derinde uydu kör</h2><p>Gemiler her gün, her havada ölçer.</p>`},
+ {k:'uydu',l:'Uydu',html:`${ill('uydu','#a99bff')}<h2>Bulutta ve derinde uydu kör</h2><p>Gemiler her gün, her havada, yüzeyin altından ölçer.</p>`},
  {k:'etki',l:'Etki',html:`<div class="hero">${leads[0]!=null?fmt(leads[0]):'–'} gün</div><h2>daha erken uyarı</h2><p>Belediye müdahaleye erken başlar.</p><span class="src">Demo senaryosu</span>`},
  {k:'para',l:'Maliyet',html:`${ill('para','#fb8c4c')}<h2>Gemi zaten var</h2><p>Sadece küçük bir sensör kutusu eklenir.</p>`}];
 const seen=new Set();
