@@ -34,9 +34,9 @@
 
 **[ugurfurkanyesil-rgb.github.io/filtre-haritasi](https://ugurfurkanyesil-rgb.github.io/filtre-haritasi/)**
 
-<p align="center"><a href="https://ugurfurkanyesil-rgb.github.io/filtre-haritasi/"><img src="docs/demo.png" alt="Demo: temsili Marmara haritası, vapur rotaları, müsilaj ölçümleri ve filtre basınç grafiği" width="100%"></a></p>
+<p align="center"><a href="https://ugurfurkanyesil-rgb.github.io/filtre-haritasi/"><img src="docs/demo.png" alt="Demo: uygulama görünümünde canlı Marmara haritası" width="360"></a></p>
 
-12 vapur, 6 hat ve 10 günlük bir senaryo. Kurulum gerekmez; `site/index.html` herhangi bir tarayıcıda açılır.
+Uygulama görünümünde bir demo: üstte hikâyeler (Sorun, Fikir, Nasıl?, Uydu, Etki, Maliyet), altta dört sekme (Harita, Uyarılar, Gemiler, Etki). 12 vapur, 6 hat ve 10 günlük senaryo; uydu katmanı bulutlu geçişleri gösterir. Kurulum gerekmez; `site/index.html` herhangi bir tarayıcıda açılır.
 
 ## Problem
 
