@@ -11,7 +11,6 @@
   <img alt="Konu 8: Deniz kirliliği" src="https://img.shields.io/badge/konu%208-deniz%20kirlili%C4%9Fi-22b8c9">
   <img alt="Durum: fikir ve simülasyon" src="https://img.shields.io/badge/durum-fikir%20%2B%20sim%C3%BClasyon-fb8c4c">
   <a href="https://github.com/ugurfurkanyesil-rgb/filtre-haritasi/actions/workflows/pages.yml"><img alt="Pages" src="https://github.com/ugurfurkanyesil-rgb/filtre-haritasi/actions/workflows/pages.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="Lisans: MIT" src="https://img.shields.io/badge/lisans-MIT-5a6b7a"></a>
 </p>
 
 2021'de Marmara'yı kaplayan müsilaj, gemilerin motor soğutma filtrelerini tıkadı. **Filtre Haritası** bu sorunu ölçüme çeviriyor: vapurların soğutma suyu filtresine takılan ucuz bir basınç farkı sensörü, Marmara'da dolaşan her gemiyi bir müsilaj ölçüm noktasına dönüştürüyor. Gemilerin konumuyla birleşen ölçümler saat saat güncellenen bir harita oluşturuyor.
@@ -113,7 +112,3 @@ filtre-haritasi/
 - [Wikipedia: Ferries in Istanbul](https://en.wikipedia.org/wiki/Ferries_in_Istanbul)
 - [Habertürk: İBB iştiraki Şehir Hatları](https://www.haberturk.com/istanbul-da-deniz-dolmuslar-suya-indirildi-3701546)
 - [Sayıştay: İSKİ 2023 Düzenlilik Denetim Raporu](https://sayistay.gov.tr/reports/download/l1QZnqxQep-istanbul-su-ve-kanalizasyon-idaresi-genel-mudurlugu-iski)
-
-## Lisans
-
-[MIT](LICENSE)
