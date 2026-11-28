@@ -1,8 +1,8 @@
-# Gemi Nabzı
+# Filtre Haritası
 
 **IBM x Kodluyoruz · Yeşil Teknoloji ve Sürdürülebilirlik Hackathonu · Konu 8: Deniz ve Okyanusların Korunması**
 
-2021'de Marmara'yı kaplayan müsilaj, gemilerin motor soğutma filtrelerini tıkadı. Gemi Nabzı bu sorunu ölçüme çeviriyor: vapurların soğutma suyu filtresine takılan ucuz bir basınç farkı sensörü, Marmara'da dolaşan her gemiyi bir müsilaj ölçüm noktasına dönüştürüyor. Gemilerin konumuyla birleşen ölçümler saat saat güncellenen bir harita oluşturuyor.
+2021'de Marmara'yı kaplayan müsilaj, gemilerin motor soğutma filtrelerini tıkadı. Filtre Haritası bu sorunu ölçüme çeviriyor: vapurların soğutma suyu filtresine takılan ucuz bir basınç farkı sensörü, Marmara'da dolaşan her gemiyi bir müsilaj ölçüm noktasına dönüştürüyor. Gemilerin konumuyla birleşen ölçümler saat saat güncellenen bir harita oluşturuyor.
 
 > Bu repo bir **hackathon proje fikri ve tarayıcı simülasyonudur**. Harita temsilidir, sayılar senaryodan gelir; gerçek gemi ölçümü değildir.
 
@@ -40,7 +40,7 @@ Senaryo: 12 vapur, 6 hat, 10 gün. İki bölgede müsilaj gelişir; bir vapurda 
 
 ## İlgili proje
 
-**Marmara'nın Nabzı** (`marmara-nabzi` reposu): kıyı pompa istasyonlarında taşmayı ölçen ve azaltan kara tarafı. İki ölçümün eşleştirilmesi uzun vadeli hedeftir.
+**Marmara Sentinel** (`marmara-sentinel` reposu): kıyı pompa istasyonlarında taşmayı ölçen ve azaltan kara tarafı. İki ölçümün eşleştirilmesi uzun vadeli hedeftir.
 
 ## Kaynaklar
 
