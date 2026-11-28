@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemi Nabzı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: denizci dili, net ve sakin; teknik terim yok
+   IDEA: köprüüstündeki seyir haritası — her vapur bir ölçüm noktası
+   PICTURE: temsili Marmara haritası, rotalarında giden vapurlar, ölçümle renklenen deniz
+   COLOUR and TYPE: gece laciverti harita, temiz deniz turkuazı, müsilaj kahvesi, uyarı turuncusu; Manrope
+   LAYOUT: üstte harita + canlı panel, altta problem, nasıl çalışır, gerçekçilik, kara bağlantısı */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3f7f9,#07131a);--card:light-dark(#fff,#0e2230);--ink:light-dark(#0b2030,#e3eef3);
+ --mute:light-dark(#566e7d,#9bb3bf);--line:light-dark(#d7e3e9,#1d3847);--sea:light-dark(#0d6c84,#4cc3d9);
+ --clean:#22b8c9;--muc:#9a6a32;--warn:light-dark(#c2410c,#fb8c4c);--night:#0a2433}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h3{margin:0 0 6px;font-size:17px}
+.lead{font-size:18px;color:var(--mute);max-width:66ch;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.demo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.demo{grid-template-columns:minmax(0,1fr)}}
+.map{background:var(--night);border-radius:14px;padding:8px}
+.map svg{width:100%;height:auto;display:block}
+button{font:600 15px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--sea);border-color:var(--sea);color:#fff}
+button.go{background:var(--warn);border-color:var(--warn);color:#fff}
+button:focus-visible{outline:3px solid var(--clean);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.clock{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mute)}
+.fig{position:relative;height:170px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.log{list-style:none;padding:0;margin:10px 0 0;font-size:14px;display:grid;gap:6px;max-height:220px;overflow:auto}
+.log li{padding:6px 10px;border-radius:8px;background:light-dark(#eef5f7,#12303d)}
+.log li b{font-variant-numeric:tabular-nums;margin-right:6px}
+.log li.w{background:light-dark(#fdeee5,#3a2114)}.log li.ok{background:light-dark(#e6f6f3,#0f3a35)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#b9d3dd;margin:8px 4px 2px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.res{margin-top:16px;display:none}.res.show{display:block;animation:up .5s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.res.show{animation:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:10px}
+.kpi b{display:block;font-size:clamp(22px,3vw,28px);font-weight:800;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.steps{counter-reset:s}
+.steps .card::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sea);color:#fff;font-weight:800;margin-bottom:10px}
+.stat b{display:block;font-size:clamp(28px,4vw,40px);font-weight:800;color:var(--warn);white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:12px;background:light-dark(#e8f0f3,#17323f);color:var(--mute);white-space:nowrap}
+.pill.ok{background:light-dark(#dff4ef,#0f3a35);color:light-dark(#0f766e,#5eead4)}
+.pill.mid{background:light-dark(#fdf0d9,#3a2c10);color:light-dark(#a16207,#facc15)}
+a{color:var(--sea)}ol.src{font-size:13px;color:var(--mute);padding-left:20px}footer{font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="in">
+  <h1>Gemi Nabzı</h1>
+  <p class="lead">2021'de müsilajı ilk hissedenlerden biri gemilerdi: deniz salyası motor soğutma filtrelerini tıkadı. Biz bu sorunu ölçüme çeviriyoruz. Her vapurun soğutma filtresine takılan küçük bir basınç sensörü, Marmara'da dolaşan her gemiyi müsilajı ölçen bir noktaya dönüştürüyor. Yüzlerce sefer birleşince Marmara'nın saat saat güncellenen bir haritası çıkıyor.</p>
+
+  <div class="demo">
+    <div class="map">
+      <svg id="map" viewBox="0 0 600 340" role="img" aria-label="Temsili Marmara haritası, vapur rotaları ve müsilaj ölçümleri"></svg>
+      <div class="legend"><span><i style="background:#22b8c9"></i>Temiz ölçüm</span><span><i style="background:#9a6a32"></i>Müsilaj ölçümü</span><span><i style="background:#fb8c4c;border-radius:50%"></i>Uyarı bölgesi</span><span>Boş alan: henüz gemi geçmedi</span></div>
+    </div>
+    <div class="card">
+      <div class="bar" style="justify-content:space-between">
+        <div><div class="small">Senaryo zamanı</div><div class="clock" id="clock">Gün 1 · 00:00</div></div>
+        <button class="go" id="play">▶ 10 günü oynat</button>
+      </div>
+      <div class="small" style="margin-top:12px">Seçili vapurun filtre basınç farkı (bar)</div>
+      <div class="bar" id="ships" style="margin:6px 0"></div>
+      <div class="fig" id="fig"><svg id="ch"></svg></div>
+      <ul class="log" id="log"></ul>
+    </div>
+  </div>
+  <div class="card res" id="res"></div>
+  <p class="small" style="margin-top:10px">Temsili harita ve tarayıcıda çalışan senaryo: 12 vapur, 6 hat, 10 gün, iki bölgede gelişen müsilaj ve bir yanıltıcı olay. Gerçek ölçüm değil.</p>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="in">
+  <h2>Müsilaj gemilerin filtresini tıkıyor; bu belgelenmiş bir gerçek</h2>
+  <div class="grid3">
+    <div class="stat"><b>%60</b>Bir vaka çalışmasına göre filtre %60 tıkandığında ana makine yavaşlatma moduna geçiyor; %30–45'te pompalar akışı artırarak telafi etmeye çalışıyor <sup>[1]</sup>.</div>
+    <div class="stat"><b>Hızlı tıkanma</b>Tuzla'daki gemi mühendisleri müsilaj nedeniyle soğutma filtrelerinin çok hızlı tıkandığını anlatıyor <sup>[2]</sup>.</div>
+    <div class="stat"><b>20–30 m</b>Uzman ölçümlerine göre müsilaj özellikle bu derinliklerde yoğunlaşıyor; uydular yalnız yüzeyi görüyor <sup>[3]</sup>.</div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Nasıl çalışıyor?</h2>
+  <div class="grid3 steps">
+    <div class="card"><h3>Filtreye küçük bir sensör</h3>Soğutma suyu filtresinin giriş ve çıkışındaki basınç farkını ölçen ucuz bir sensör, bir mikrodenetleyici ve GSM bağlantısı. Gemi konumu zaten yayınlanıyor.</div>
+    <div class="card"><h3>Tıkanma hızı = denizin durumu</h3>Filtre ne kadar hızlı tıkanıyorsa geminin geçtiği su o kadar yüklü. Yapay zekâ her geminin normal ritmini öğrenir ve sapmayı bulur.</div>
+    <div class="card"><h3>Tek gemi değil, sürü</h3>Aynı bölgeden geçen birkaç gemi birlikte tepki veriyorsa müsilaj uyarısı; tek gemide ani sıçrama ise poşet ya da çöp gibi tekil bir tıkanmadır. Gemiciye "filtreni temizle", belediyeye harita gider.</div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="in">
+  <h2>Ne kadar gerçekçi?</h2>
+  <div style="overflow-x:auto"><table>
+    <tr><th>Parça</th><th>Durum</th><th>Not</th></tr>
+    <tr><td>Müsilaj filtreyi tıkıyor ve basınç farkı artıyor</td><td><span class="pill ok">belgelenmiş</span></td><td>Akademik vaka çalışması ve gemi mühendisleri <sup>[1][2]</sup></td></tr>
+    <tr><td>Gemiye basınç sensörü ve veri gönderici takmak</td><td><span class="pill ok">teknik olarak basit</span></td><td>Asıl iş izin: armatör ve klas kuruluşu onayı. Pilot birkaç vapurla.</td></tr>
+    <tr><td>Aynı noktaların tekrar tekrar ölçülmesi</td><td><span class="pill ok">var</span></td><td>Şehir Hatları 32 hatta 30 vapur işletiyor <sup>[4]</sup>; vapurlar her gün aynı rotalardan geçiyor.</td></tr>
+    <tr><td>Kurumsal uygunluk</td><td><span class="pill ok">doğrulandı</span></td><td>Şehir Hatları İBB iştiraki <sup>[5]</sup>, İSKİ de İBB'ye bağlı <sup>[6]</sup>: kara ve deniz pilotu tek belediyeyle.</td></tr>
+    <tr><td>Müsilajı yosun, çöp ve denizanasından ayırmak</td><td><span class="pill mid">pilotla doğrulanacak</span></td><td>Ana açık soru. Çözüm adayı: tıkanma hızı ve aynı bölgedeki gemilerin birlikte tepkisi.</td></tr>
+    <tr><td>Derin katmanı görmek</td><td><span class="pill mid">sınırlı</span></td><td>Gemiler suyu birkaç metre derinlikten çekiyor; 20–30 m katmanını doğrudan görmeyebilir.</td></tr>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="in grid3" style="align-items:start">
+  <div><h2>Karayla birleşince</h2><p class="lead">Kıyıdaki atıksu pompa istasyonları sağanakta taşıyor. Taşmaları karada ölçüp denizdeki gemi ölçümleriyle eşleştirince, uzun vadede hangi istasyonun denizi en çok etkilediği öğrenilebilir.</p></div>
+  <div class="card"><h3>Kara: Marmara'nın Nabzı</h3>İstasyon pompasından taşmayı ölçer, yağmurdan önce kuyuyu boşaltır. Bilinen ve Avrupa'da kullanılan bir yaklaşım.</div>
+  <div class="card"><h3>Deniz: Gemi Nabzı</h3>Vapur filtrelerinden müsilaj haritası. Yeni kısım bu. İkisinin bağı uzun vadeli hedef: aylarca veri gerektirir.</div>
+</div></section>
+
+<footer class="band"><div class="in">
+  <ol class="src">
+    <li>Usluer, Ejder, Zincir, Arslanoğlu, "Effect of mucilage pollution on ship cooling system: A case study" — <a href="https://dergipark.org.tr/en/download/article-file/2389795">DergiPark</a></li>
+    <li>Türkiye Gazetesi, gemi mühendisleriyle söyleşi — <a href="https://www.turkiyegazetesi.com.tr/yasam/794028.aspx">turkiyegazetesi.com.tr</a></li>
+    <li>NTV, "Marmara'da endişelendiren görüntü" — <a href="https://www.ntv.com.tr/turkiye/galeri-marmarada-endiselendiren-goruntu-2021-yilina-benzer-bir-kriz-yasanabilir,bjhPOQo_HUGmmQTUQFdr3Q">ntv.com.tr</a></li>
+    <li>Wikipedia, "Ferries in Istanbul" — <a href="https://en.wikipedia.org/wiki/Ferries_in_Istanbul">wikipedia.org</a></li>
+    <li>Habertürk, İBB iştiraki Şehir Hatları — <a href="https://www.haberturk.com/istanbul-da-deniz-dolmuslar-suya-indirildi-3701546">haberturk.com</a></li>
+    <li>Sayıştay, İSKİ 2023 Düzenlilik Denetim Raporu — <a href="https://sayistay.gov.tr/reports/download/l1QZnqxQep-istanbul-su-ve-kanalizasyon-idaresi-genel-mudurlugu-iski">sayistay.gov.tr</a></li>
+  </ol>
+  <p>Gemi Nabzı · IBM x Kodluyoruz Yeşil Teknoloji ve Sürdürülebilirlik Hackathonu · Konu 8. Harita temsilidir; demo bir senaryo simülasyonudur, gerçek gemi ölçümü değildir.</p>
+</div></footer>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg',H=240;
+const X=lon=>(lon-26.4)/(30.1-26.4)*600,Y=lat=>(41.25-lat)/(41.25-40.15)*340;
+const P=a=>a.map(([lo,la])=>[X(lo),Y(la)]);
+const coast=P([[26.62,40.36],[26.9,40.55],[27.2,40.8],[27.5,40.97],[27.95,41.01],[28.5,40.98],[28.98,41.0],[29.02,41.06],[29.06,40.98],[29.22,40.86],[29.45,40.78],[29.92,40.77],[29.62,40.71],[29.4,40.69],[29.27,40.66],[29.05,40.62],[28.95,40.56],[29.12,40.47],[29.12,40.42],[28.85,40.38],[28.4,40.39],[28.0,40.36],[27.85,40.42],[27.75,40.52],[27.6,40.47],[27.3,40.4],[26.95,40.32],[26.7,40.25]]);
+const routesLL=[[[28.95,40.99],[29.27,40.66]],[[28.95,40.99],[28.6,40.8],[27.97,40.37]],[[29.03,40.99],[29.12,40.87],[29.05,40.84]],[[29.4,40.77],[29.43,40.70]],[[28.88,40.38],[28.92,40.7],[28.95,40.99]],[[27.5,40.97],[27.6,40.62]]];
+const routes=routesLL.map(P);
+const names=['Yenikapı–Yalova','Yenikapı–Bandırma','Kadıköy–Adalar','Eskihisar–Topçular','Mudanya–Yenikapı','Tekirdağ–Marmara Adası'];
+const ships=[];let id=0;
+routes.forEach((r,ri)=>{const n=ri===2?3:ri===5?1:2;for(let k=0;k<n;k++)ships.push({id:id++,ri,ph:k/n+ri*.13,sp:ri===2?0.5:ri===3?0.9:0.25,name:`${names[ri].split('–')[0]} ${k+1}`})});
+function seg(r){let L=0;const s=[];for(let i=1;i<r.length;i++){const d=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);s.push(d);L+=d}return{s,L}}
+const segs=routes.map(seg);
+function pos(sh,t){const r=routes[sh.ri],{s,L}=segs[sh.ri];let u=(t*sh.sp/ (L/60)+sh.ph)%2;if(u>1)u=2-u;let d=u*L;
+  for(let i=0;i<s.length;i++){if(d<=s[i]||i===s.length-1){const f=Math.min(1,d/s[i]);return[r[i][0]+(r[i+1][0]-r[i][0])*f,r[i][1]+(r[i+1][1]-r[i][1])*f]}d-=s[i]}}
+const blobs=[{x:X(29.13),y:Y(40.86),t0:30,span:150,s0:14,s1:42,name:'Adalar çevresi'},{x:X(28.95),y:Y(40.52),t0:90,span:130,s0:12,s1:34,name:'Mudanya–Gemlik açıkları'}];
+const amp=(b,t)=>Math.max(0,Math.min(1,(t-b.t0)/b.span));
+function dens(x,y,t){let v=0;for(const b of blobs){const a=amp(b,t);if(a<=0)continue;const s=b.s0+(b.s1-b.s0)*a;v+=a*Math.exp(-((x-b.x)**2+(y-b.y)**2)/(2*s*s))}return Math.min(1,v)}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const r=rng(9),BASE=0.12,CLEAN=0.6,DECOY={ship:ships.findIndex(s=>s.ri===4),t:40};
+const S=ships.map(()=>[]),samples=[],cleans=[];
+const dp=ships.map(()=>BASE);
+for(let t=0;t<H;t++)ships.forEach((sh,i)=>{const [x,y]=pos(sh,t),d=dens(x,y,t);
+  let rate=0.004+0.09*d+0.003*(r()-.5);if(i===DECOY.ship&&t===DECOY.t){dp[i]+=0.32}
+  dp[i]+=Math.max(0,rate);let cl=false;if(dp[i]>CLEAN){dp[i]=BASE;cl=true;if(d>0.2)cleans.push({i,t})}
+  S[i].push({t,x,y,dp:dp[i],rate,cl});samples.push({t,i,x,y,v:Math.max(0,(rate-0.004)/0.09)})});
+/* detection */
+const alerts=[];
+for(const b of blobs){for(let t=0;t<H;t++){const near=new Set();for(const s of samples){if(s.t>t||s.t<t-12)continue;if(Math.hypot(s.x-b.x,s.y-b.y)<45&&s.v>0.25)near.add(s.i)}
+  if(near.size>=2){alerts.push({t,b,n:near.size});break}}}
+const satDay=blobs.map(b=>b.t0+b.span*0.85);
+const decoyShip=ships[DECOY.ship];
+
+/* map */
+const svg=document.getElementById('map');
+const el=(n,a,p=svg)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+el('rect',{x:0,y:0,width:600,height:340,rx:12,fill:'#16384a'});
+const defs=el('defs',{});const cp=el('clipPath',{id:'seaC'},defs);
+const coastD='M'+coast.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join(' L ')+' Z';
+el('path',{d:coastD},cp);
+el('path',{d:coastD,fill:'#0b2a3b',stroke:'#3d6b80','stroke-width':1.2});
+const gridG=el('g',{'clip-path':'url(#seaC)'});
+el('ellipse',{cx:X(27.6),cy:Y(40.62),rx:12,ry:5,fill:'#16384a',stroke:'#3d6b80'});
+el('ellipse',{cx:X(29.1),cy:Y(40.87),rx:5,ry:3,fill:'#16384a',stroke:'#3d6b80'});
+for(const [t,lo,la,a] of [['İstanbul',28.97,41.12,'middle'],['Yalova',29.27,40.6,'middle'],['Bandırma',27.97,40.3,'middle'],['Tekirdağ',27.5,41.05,'middle'],['Mudanya',28.82,40.33,'middle'],['İzmit',29.9,40.84,'end'],['MARMARA DENİZİ',28.2,40.72,'middle']]){const e=el('text',{x:X(lo),y:Y(la),fill:'#a9c7d4','font-size':t.length>10?12:10,'text-anchor':a,'letter-spacing':t.length>10?2:0});e.textContent=t}
+routes.forEach(rt=>el('polyline',{points:rt.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#6f97a8','stroke-dasharray':'2 4','stroke-width':1}));
+const ringG=el('g',{});const shipG=el('g',{});
+const shipEls=ships.map(()=>el('circle',{r:4.5,stroke:'#fff','stroke-width':1.2},shipG));
+const col=v=>{v=Math.max(0,Math.min(1,v));const a=[34,184,201],b=[154,106,50];return`rgb(${a.map((c,i)=>Math.round(c+(b[i]-c)*v)).join(',')})`};
+const CELL=14;let lastH=-1;
+function drawGrid(h){let g='';for(let x=0;x<600;x+=CELL)for(let y=0;y<340;y+=CELL){let w=0,s=0;const cx=x+CELL/2,cy=y+CELL/2;
+  for(const p of samples){if(p.t>h||p.t<h-24)continue;const d=Math.hypot(p.x-cx,p.y-cy);if(d>26)continue;const k=1-d/26;w+=k;s+=k*p.v}
+  if(w>0.4)g+=`<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" fill="${col(s/w)}" opacity="${Math.min(.75,.25+w*.08).toFixed(2)}"/>`}
+  gridG.innerHTML=g}
+
+/* chart */
+let sel=ships.findIndex(s=>s.ri===2),prog=1,raf=null;
+const sb=document.getElementById('ships');
+const pick=[ships.findIndex(s=>s.ri===2),DECOY.ship,ships.findIndex(s=>s.ri===1)];
+sb.innerHTML=pick.map(i=>`<button data-i="${i}">${names[ships[i].ri]}</button>`).join('');
+const fig=document.getElementById('fig'),ch=document.getElementById('ch');
+const dayStr=h=>`Gün ${Math.floor(h/24)+1} · ${String(Math.floor(h%24)).padStart(2,'0')}:00`;
+function drawChart(){const W=fig.clientWidth,Hh=fig.clientHeight,h=prog*(H-1),d=S[sel];
+  const x=t=>30+(W-38)*t/H,y=v=>Hh-20-(Hh-30)*v/0.7;
+  let g=`<line x1="30" x2="${W-8}" y1="${y(CLEAN)}" y2="${y(CLEAN)}" stroke="var(--warn)" stroke-dasharray="4 4"/><text x="${W-8}" y="${y(CLEAN)-4}" font-size="11" fill="var(--warn)" text-anchor="end">temizlik eşiği</text>`;
+  for(const v of [0,0.3,0.6])g+=`<text x="26" y="${y(v)+4}" font-size="10" fill="var(--mute)" text-anchor="end">${v.toFixed(1).replace('.',',')}</text>`;
+  for(let dd=0;dd<=10;dd+=2)g+=`<text x="${x(dd*24)}" y="${Hh-4}" font-size="10" fill="var(--mute)" text-anchor="${dd==0?'start':dd==10?'end':'middle'}">${dd==10?'':'G'+(dd+1)}</text>`;
+  g+=`<polyline points="${d.filter(p=>p.t<=h).map(p=>x(p.t).toFixed(1)+','+y(p.dp).toFixed(1)).join(' ')}" fill="none" stroke="var(--sea)" stroke-width="2"/>`;
+  d.filter(p=>p.cl&&p.t<=h).forEach(p=>g+=`<circle cx="${x(p.t)}" cy="${y(BASE)}" r="3.5" fill="var(--warn)"/>`);
+  ch.innerHTML=g;
+  sb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===sel))}
+new ResizeObserver(drawChart).observe(fig);
+sb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;drawChart()});
+
+function events(){const ev=[[DECOY.t+1,'ok',`${names[decoyShip.ri]} hattında tek vapurda ani basınç sıçraması; aynı bölgedeki diğer gemiler normal. Tekil tıkanma (poşet, çöp): müsilaj değil. Gemiciye: filtreyi kontrol et.`]];
+  alerts.forEach(a=>ev.push([a.t,'w',`${a.b.name}: ${a.n} farklı vapurda filtre normalden hızlı tıkanıyor. Müsilaj uyarısı. Gemicilere temizlik hatırlatması, belediyeye harita gönderildi.`]));
+  blobs.forEach((b,i)=>ev.push([satDay[i],'',`${b.name}: müsilaj yüzeyde görünür hale geldi (senaryo varsayımı).`]));
+  return ev.sort((a,b)=>a[0]-b[0])}
+function frame(){const h=prog*(H-1),hi=Math.floor(h);
+  document.getElementById('clock').textContent=dayStr(hi);
+  ships.forEach((sh,i)=>{const [x,y]=pos(sh,h);const p=S[i][hi];shipEls[i].setAttribute('cx',x);shipEls[i].setAttribute('cy',y);
+    shipEls[i].setAttribute('fill',i===sel?'#fff':col(Math.max(0,(p.rate-0.004)/0.09)));shipEls[i].setAttribute('r',i===sel?6:4.5)});
+  if(hi!==lastH&&(hi%2===0||prog>=1)){drawGrid(hi);lastH=hi}
+  ringG.innerHTML=alerts.filter(a=>a.t<=hi).map(a=>`<circle cx="${a.b.x}" cy="${a.b.y}" r="48" fill="none" stroke="#fb8c4c" stroke-width="2" stroke-dasharray="6 4"/>`).join('');
+  document.getElementById('log').innerHTML=events().filter(e=>e[0]<=hi).map(e=>`<li class="${e[1]}"><b>${dayStr(Math.floor(e[0]))}</b>${e[2]}</li>`).join('');
+  drawChart()}
+function result(){const el2=document.getElementById('res');el2.className='card res show';
+  const lead=alerts.map((a,i)=>Math.round((satDay[i]-a.t)/24*10)/10);
+  el2.innerHTML=`<h3>10 günün özeti</h3><div class="kpis">${alerts.map((a,i)=>`<div class="kpi"><b>${String(lead[i]).replace('.',',')} gün önce</b><span>${a.b.name}: gemi uyarısı, yüzeyde görünmeden önce</span></div>`).join('')}<div class="kpi"><b>${cleans.length}</b><span>müsilajlı bölgede filtre temizliği motor zorlanmadan hatırlatıldı</span></div><div class="kpi"><b>1 yanlış alarm önlendi</b><span>tek gemideki ani tıkanma müsilaj sayılmadı</span></div></div><p class="small" style="margin:10px 0 0">Süreler senaryodaki varsayımlardan gelir: müsilajın gemi alım derinliğinde yüzeyden önce yoğunlaştığı kabul edildi. Gerçek fark pilotla ölçülecek.</p>`}
+function play(){cancelAnimationFrame(raf);document.getElementById('res').className='card res';lastH=-1;const t0=performance.now(),D=22000;
+  const st=n=>{prog=Math.min(1,(n-t0)/D);frame();if(prog<1)raf=requestAnimationFrame(st);else result()};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){prog=1;frame();result()}else raf=requestAnimationFrame(st)}
+document.getElementById('play').addEventListener('click',play);
+frame();result();
+window.__G={alerts:alerts.map(a=>[a.b.name,a.t,a.n]),satDay,cleans:cleans.length,decoy:DECOY};
+}
+</script>
+</body>
+</html>
